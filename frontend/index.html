@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerenciador de Tarefas e Projetos</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Gerenciador de Tarefas e Projetos</h1>
+
+    <nav class="tabs" role="tablist" aria-label="Módulos do sistema">
+      <button
+        type="button"
+        id="tab-tasks"
+        class="tab-button active"
+        role="tab"
+        aria-selected="true"
+        aria-controls="panel-tasks"
+      >
+        Tarefas
+      </button>
+      <button
+        type="button"
+        id="tab-projects"
+        class="tab-button"
+        role="tab"
+        aria-selected="false"
+        aria-controls="panel-projects"
+      >
+        Projetos
+      </button>
+    </nav>
+
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+
+    <!-- MÓDULO DE TAREFAS (/tasks) -->
+    <div id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks">
+      <section class="formulario">
+        <h2>Nova tarefa</h2>
+
+        <form id="task-form">
+          <label for="task-descricao">Descrição</label>
+          <input
+            type="text"
+            id="task-descricao"
+            name="descricao"
+            maxlength="2000"
+            placeholder="Digite a descrição da tarefa"
+            required
+          >
+
+          <label for="task-inicio">Início do intervalo</label>
+          <input
+            type="number"
+            id="task-inicio"
+            name="inicio"
+            step="1"
+            value="1"
+            required
+          >
+
+          <label for="task-fim">Fim do intervalo</label>
+          <input
+            type="number"
+            id="task-fim"
+            name="fim"
+            step="1"
+            value="1000"
+            required
+          >
+
+          <button type="submit" class="btn-cadastrar">Cadastrar tarefa</button>
+        </form>
+      </section>
+
+      <section class="listagem">
+        <h2>Tarefas cadastradas</h2>
+
+        <form id="task-search-form" class="search-bar">
+          <input
+            type="number"
+            id="task-search-id"
+            min="1"
+            step="1"
+            placeholder="Consultar por ID"
+            aria-label="Consultar tarefa por ID"
+          >
+          <button type="submit" class="btn-editar">Buscar</button>
+          <button type="button" id="task-clear-search" class="btn-cancelar">Mostrar todas</button>
+          <button type="button" id="task-refresh-button" class="btn-atualizar-lista">Atualizar lista</button>
+        </form>
+
+        <div id="task-list"></div>
+      </section>
+    </div>
+
+    <!-- MÓDULO DE PROJETOS (/projects) -->
+    <div id="panel-projects" role="tabpanel" aria-labelledby="tab-projects" hidden>
+      <section class="formulario">
+        <h2>Novo projeto</h2>
+
+        <form id="project-form">
+          <label for="project-nome">Nome</label>
+          <input
+            type="text"
+            id="project-nome"
+            name="nome"
+            maxlength="120"
+            placeholder="Digite o nome do projeto"
+            required
+          >
+
+          <label for="project-descricao">Descrição</label>
+          <input
+            type="text"
+            id="project-descricao"
+            name="descricao"
+            maxlength="2000"
+            placeholder="Digite a descrição do projeto (opcional)"
+          >
+
+          <label class="checkbox-label" for="project-ativo">
+            <input type="checkbox" id="project-ativo" name="ativo" checked>
+            Projeto ativo
+          </label>
+
+          <button type="submit" class="btn-cadastrar">Cadastrar projeto</button>
+        </form>
+      </section>
+
+      <section class="listagem">
+        <h2>Projetos cadastrados</h2>
+
+        <form id="project-search-form" class="search-bar">
+          <input
+            type="number"
+            id="project-search-id"
+            min="1"
+            step="1"
+            placeholder="Consultar por ID"
+            aria-label="Consultar projeto por ID"
+          >
+          <button type="submit" class="btn-editar">Buscar</button>
+          <button type="button" id="project-clear-search" class="btn-cancelar">Mostrar todos</button>
+          <button type="button" id="project-refresh-button" class="btn-atualizar-lista">Atualizar lista</button>
+        </form>
+
+        <div id="project-list"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- MODAL DE EDIÇÃO DE TAREFA -->
+  <div
+    id="edit-task-modal"
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="edit-task-modal-title"
+  >
+    <div class="modal-conteudo">
+      <h2 id="edit-task-modal-title">Editar tarefa</h2>
+
+      <form id="edit-task-form">
+        <input type="hidden" id="edit-task-id">
+
+        <label for="edit-task-descricao">Descrição</label>
+        <input type="text" id="edit-task-descricao" maxlength="2000" required>
+
+        <label for="edit-task-inicio">Início</label>
+        <input type="number" id="edit-task-inicio" step="1" required>
+
+        <label for="edit-task-fim">Fim</label>
+        <input type="number" id="edit-task-fim" step="1" required>
+
+        <div class="modal-acoes">
+          <button type="submit" class="btn-salvar">Salvar alterações</button>
+          <button type="button" id="cancel-edit-task" class="btn-cancelar">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DE EDIÇÃO DE PROJETO -->
+  <div
+    id="edit-project-modal"
+    class="modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="edit-project-modal-title"
+  >
+    <div class="modal-conteudo">
+      <h2 id="edit-project-modal-title">Editar projeto</h2>
+
+      <form id="edit-project-form">
+        <input type="hidden" id="edit-project-id">
+
+        <label for="edit-project-nome">Nome</label>
+        <input type="text" id="edit-project-nome" maxlength="120" required>
+
+        <label for="edit-project-descricao">Descrição</label>
+        <input type="text" id="edit-project-descricao" maxlength="2000">
+
+        <label class="checkbox-label" for="edit-project-ativo">
+          <input type="checkbox" id="edit-project-ativo">
+          Projeto ativo
+        </label>
+
+        <div class="modal-acoes">
+          <button type="submit" class="btn-salvar">Salvar alterações</button>
+          <button type="button" id="cancel-edit-project" class="btn-cancelar">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="assets/js/api.js"></script>
+  <script src="assets/js/tasks.js"></script>
+  <script src="assets/js/projects.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
